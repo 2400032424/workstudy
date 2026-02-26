@@ -1,17 +1,30 @@
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
   const navigate = useNavigate();
-  const [role, setRole] = useState("");
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleLogin = () => {
-    if (role === "admin") {
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+
+    const user = users.find(
+      (u) => u.email === email && u.password === password
+    );
+
+    if (!user) {
+      alert("Invalid Credentials");
+      return;
+    }
+
+    localStorage.setItem("currentUser", JSON.stringify(user));
+
+    if (user.role === "admin") {
       navigate("/admin");
-    } else if (role === "student") {
-      navigate("/student");
     } else {
-      alert("Select Role");
+      navigate("/student");
     }
   };
 
@@ -19,12 +32,18 @@ function Login() {
     <div style={{ padding: "20px" }}>
       <h2>Login</h2>
 
-      <select onChange={(e) => setRole(e.target.value)}>
-        <option value="">Select Role</option>
-        <option value="admin">Admin</option>
-        <option value="student">Student</option>
-      </select>
+      <input
+        type="email"
+        placeholder="Email"
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <br /><br />
 
+      <input
+        type="password"
+        placeholder="Password"
+        onChange={(e) => setPassword(e.target.value)}
+      />
       <br /><br />
 
       <button onClick={handleLogin}>Login</button>
